@@ -672,11 +672,19 @@ def build():
 def main():
     img = build()
     here = os.path.dirname(os.path.abspath(__file__))
-    out_local = os.path.join(here, "entry.png")
-    img.save(out_local, format="PNG")
-    if os.path.isdir("/output"):
-        img.save("/output/entry.png", format="PNG")
-    print("wrote %s (%d bytes)" % (out_local, os.path.getsize(out_local)))
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if not out_dir and os.path.isdir("/output"):
+        out_dir = "/output"
+    if out_dir:
+        out_main = os.path.join(out_dir, "entry.png")
+        img.save(out_main, format="PNG")
+        print("wrote %s (%d bytes)" % (out_main, os.path.getsize(out_main)))
+    try:
+        out_local = os.path.join(here, "entry.png")
+        img.save(out_local, format="PNG")
+        print("wrote %s (%d bytes)" % (out_local, os.path.getsize(out_local)))
+    except OSError:
+        pass
 
 
 if __name__ == "__main__":
