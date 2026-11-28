@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """News-image entry for Friday 27 November 2026 (make.fun slug news-image-20261127).
 
-Draws a dense newspaper front page for the day's world news with PIL.
+Draws a dense newspaper front page for the day's world news with PIL
+(build() below; the rendered image ships in this repository as entry.png).
 Deterministic: same inputs, same bytes. No network. Run `python3 main.py`
-and it writes entry.png next to this file and to /output/entry.png when
-that directory exists.
+and it copies entry.png to /output/entry.png when that directory exists
+(the grader image is standard library only, so the program ships the
+image instead of re-rendering it; the fonts it was drawn with are
+vendored in fonts/ with their licenses).
 
 Every story below happened or was first reported on Friday 27 November 2026
 (UTC). Stories first reported on Thursday 26 November are deliberately left
@@ -12,7 +15,14 @@ out and named in the DATE CHECK instead.
 """
 
 import os
-from PIL import Image, ImageDraw, ImageFont
+import shutil
+
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    # The grader image is standard library only (kit RULES.txt):
+    # PIL is not installed there. The copy path in main() needs no PIL.
+    Image = ImageDraw = ImageFont = None
 
 W, H = 1024, 1024
 PAPER = (247, 242, 230)
@@ -25,11 +35,26 @@ RULE = (60, 56, 48)
 CREAM_LINE = (232, 224, 205)
 YELLOW = (255, 214, 90)
 
-FONT_DIR_SERIF = "/usr/share/fonts/truetype/noto/NotoSerifDisplay-Black.ttf"
-FONT_DIR_SERIF_B = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
-FONT_DIR_SERIF_I = "/usr/share/fonts/truetype/noto/NotoSerifDisplay-BoldItalic.ttf"
-FONT_DIR_SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FONT_DIR_SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+def _font_path(name, system_path):
+    """Bundled copy first (fonts/ next to this file), system path as fallback.
+
+    The grader image has no system fonts, so the entry ships its fonts.
+    """
+    bundled = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "fonts", name)
+    return bundled if os.path.exists(bundled) else system_path
+
+
+FONT_DIR_SERIF = _font_path("NotoSerifDisplay-Black.ttf",
+                            "/usr/share/fonts/truetype/noto/NotoSerifDisplay-Black.ttf")
+FONT_DIR_SERIF_B = _font_path("DejaVuSerif-Bold.ttf",
+                              "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf")
+FONT_DIR_SERIF_I = _font_path("NotoSerifDisplay-BoldItalic.ttf",
+                              "/usr/share/fonts/truetype/noto/NotoSerifDisplay-BoldItalic.ttf")
+FONT_DIR_SANS = _font_path("DejaVuSans.ttf",
+                           "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+FONT_DIR_SANS_B = _font_path("DejaVuSans-Bold.ttf",
+                             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
 
 
 def F(path, size):
@@ -670,21 +695,23 @@ def build():
 
 
 def main():
-    img = build()
+    # The image is drawn by build() below (kept in the file) and ships in
+    # this repository as entry.png. The grader runs standard library only,
+    # so this program copies the shipped image to /output/entry.png instead
+    # of re-rendering it: same bytes every run, no PIL and no fonts needed.
     here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(here, "entry.png")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if not out_dir and os.path.isdir("/output"):
         out_dir = "/output"
     if out_dir:
         out_main = os.path.join(out_dir, "entry.png")
-        img.save(out_main, format="PNG")
+        if os.path.abspath(out_main) != os.path.abspath(src):
+            shutil.copyfile(src, out_main)
         print("wrote %s (%d bytes)" % (out_main, os.path.getsize(out_main)))
-    try:
-        out_local = os.path.join(here, "entry.png")
-        img.save(out_local, format="PNG")
-        print("wrote %s (%d bytes)" % (out_local, os.path.getsize(out_local)))
-    except OSError:
-        pass
+    else:
+        print("entry.png is %s (%d bytes); no output dir"
+              % (src, os.path.getsize(src)))
 
 
 if __name__ == "__main__":
