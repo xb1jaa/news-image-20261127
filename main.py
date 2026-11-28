@@ -164,7 +164,7 @@ BRIEFS = [
     (36, "EUROPE", "Ukraine: Starlink limits remain in occupied areas", "BBC"),
     (37, "ASIA", "Japan: Ueda speaks Monday on rate path", "Reuters"),
     (38, "N. AMERICA", "US: ~2,900 flights delayed Friday as storm eases", "CBS"),
-    (39, "WORLD & SPACE", "World: gold ~$3,700, up ~4.7% from low", "Reuters"),
+    (39, "WORLD & SPACE", "World: gold ~$3,654, up 2.4% in Friday rebound", "Reuters"),
     (40, "ASIA", "Asia: Nikkei +2.1% to 58,711; Hang Seng +2.1%", "AP"),
 ]
 
